@@ -13,22 +13,37 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y make git curl xz-utils clang libzstd-dev libtinfo5 zlib1g-dev libssl-dev
+          sudo apt-get install -y make git curl xz-utils clang lld llvm libzstd-dev libtinfo5 zlib1g-dev libssl-dev
 
       - name: Install Theos
         run: |
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+
           mkdir -p "$HOME/theos/sdks"
           curl -L https://github.com/theos/sdks/archive/master.tar.gz -o /tmp/sdk.tar.gz
           tar -xzf /tmp/sdk.tar.gz -C "$HOME/theos/sdks" --strip-components=1
           rm -rf "$HOME/theos/sdks/sdks-master"
-          mkdir -p "$HOME/theos/toolchain/linux/iphone/bin"
-          curl -L -o "$HOME/theos/toolchain/linux/iphone/bin/ldid" https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64
-          chmod +x "$HOME/theos/toolchain/linux/iphone/bin/ldid"
+
+          TOOL="$HOME/theos/toolchain/linux/iphone/bin"
+          mkdir -p "$TOOL"
+          cd "$TOOL"
+          ln -sf "$(command -v clang)" clang
+          ln -sf "$(command -v clang++)" clang++
+          ln -sf "$(command -v ld64.lld)" ld
+          ln -sf "$(command -v llvm-ar)" ar
+          ln -sf "$(command -v llvm-ranlib)" ranlib
+          ln -sf "$(command -v llvm-strip)" strip
+          ln -sf "$(command -v llvm-nm)" nm
+          ln -sf "$(command -v llvm-objcopy)" objcopy
+          curl -L -o ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64
+          chmod +x ldid
+
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
           echo "$HOME/theos/bin" >> "$GITHUB_PATH"
-          echo "=== SDK terpasang ==="
+          echo "=== SDK ==="
           ls "$HOME/theos/sdks"
+          echo "=== TOOLCHAIN ==="
+          ls "$TOOL"
 
       - name: Build
         run: make FINALPACKAGE=1
