@@ -8,6 +8,6 @@ TWEAK_NAME := StealthKit
 StealthKit_FILES := Tweak.xm
 StealthKit_CFLAGS := -fobjc-arc -O2 -Wno-deprecated-declarations
 StealthKit_FRAMEWORKS := Foundation UIKit Security AdSupport CoreFoundation
-StealthKit_LIBRARIES := substrate
+StealthKit_LIBRARIES := orion
 
 include $(THEOS_MAKE_PATH)/tweak.mk
