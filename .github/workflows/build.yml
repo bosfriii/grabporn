@@ -10,31 +10,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Theos
+      - name: Setup Theos (ambil iOS SDK)
         uses: Randomblock1/theos-action@v1
 
-      - name: Build
+      - name: Build dylib
         run: |
-          set +e
-          make FINALPACKAGE=1 2>&1 | tee /tmp/build.log
-          status=${PIPESTATUS[0]}
-          echo "=== ERRORS ==="
-          grep -inE "error:|fatal|No such file|cannot|not found" /tmp/build.log | head -30 || true
-          while IFS= read -r line; do
-            echo "::error::$line"
-          done < <(grep -inE "error:|fatal|No such file|cannot|not found" /tmp/build.log | head -10)
-          exit $status
+          set -x
+          SDK=$(ls -d "$THEOS"/sdks/*.sdk | sort -V | tail -1)
+          echo "SDK=$SDK"
+          clang -dynamiclib \
+            -arch arm64 \
+            -target arm64-apple-ios15.0 \
+            -isysroot "$SDK" \
+            -fuse-ld=lld \
+            -fobjc-arc -O2 \
+            -framework Foundation \
+            -framework UIKit \
+            -framework Security \
+            -framework CoreFoundation \
+            -framework AdSupport \
+            -install_name @executable_path/StealthKit.dylib \
+            -o StealthKit.dylib stealth.m
+          ls -la StealthKit.dylib
+          LDID=$(command -v ldid || echo "$THEOS/toolchain/linux/iphone/bin/ldid")
+          if [ -x "$LDID" ]; then "$LDID" -S StealthKit.dylib || true; fi
+          file StealthKit.dylib || true
 
       - name: Collect
         if: always()
         run: |
           mkdir -p out
-          find .theos -name '*.dylib' -exec cp {} out/ \;
-          cp /tmp/build.log out/build.log 2>/dev/null || true
+          cp StealthKit.dylib out/ 2>/dev/null || true
           ls -la out
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: build-output
+          name: stealthkit-dylib
           path: out/*
