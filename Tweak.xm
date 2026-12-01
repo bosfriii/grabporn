@@ -11,7 +11,10 @@
 #import <sys/stat.h>
 #import <sys/sysctl.h>
 #import <sys/types.h>
-#import <sys/ptrace.h>
+#if __has_include(<sys/proc.h>)
+#include <sys/proc.h>
+#endif
+extern int ptrace(int request, pid_t pid, caddr_t addr, int data);
 #import <errno.h>
 #import <Security/Security.h>
 #import <AdSupport/ASIdentifierManager.h>
