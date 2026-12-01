@@ -14,15 +14,27 @@ jobs:
         uses: Randomblock1/theos-action@v1
 
       - name: Build
-        run: make FINALPACKAGE=1
+        run: |
+          set +e
+          make FINALPACKAGE=1 2>&1 | tee /tmp/build.log
+          status=${PIPESTATUS[0]}
+          echo "=== ERRORS ==="
+          grep -inE "error:|fatal|No such file|cannot|not found" /tmp/build.log | head -30 || true
+          while IFS= read -r line; do
+            echo "::error::$line"
+          done < <(grep -inE "error:|fatal|No such file|cannot|not found" /tmp/build.log | head -10)
+          exit $status
 
       - name: Collect
+        if: always()
         run: |
           mkdir -p out
           find .theos -name '*.dylib' -exec cp {} out/ \;
+          cp /tmp/build.log out/build.log 2>/dev/null || true
           ls -la out
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: stealthkit-dylib
-          path: out/*.dylib
+          name: build-output
+          path: out/*
