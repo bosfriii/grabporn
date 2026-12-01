@@ -11,6 +11,11 @@
 #import <sys/stat.h>
 #import <sys/sysctl.h>
 #import <sys/types.h>
+#import <sys/ptrace.h>
+#import <errno.h>
+#import <Security/Security.h>
+#import <AdSupport/ASIdentifierManager.h>
+#import <DeviceCheck/DCAppAttestService.h>
 #import "SKConfig.h"
 
 void SKInstallUI(void);
