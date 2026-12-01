@@ -59,3 +59,5 @@ PENTING
 - appattest dimatikan bisa membuat app menolak login. Kalau login gagal,
   matikan switch appattest lebih dulu.
 - Kalau app crash: matikan classlist, lalu entitlements, lalu antidebug.
+
+test 1
