@@ -1,0 +1,9 @@
+Package: com.gs.stealthkit
+Name: StealthKit
+Version: 3.0.0
+Architecture: iphoneos-arm64
+Description: Anti-detection kit with in-app toggle panel for LiveContainer guest apps.
+Maintainer: Jack
+Author: Jack
+Section: Tweaks
+Depends: ellekit

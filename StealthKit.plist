@@ -1,0 +1,12 @@
+{
+    Filter = {
+        Bundles = (
+            "com.grabtaxi.iphone",
+            "com.grabtaxi.passenger",
+            "com.myteksi.passenger",
+            "com.gojek.app",
+            "com.gojek.gopay",
+            "com.tokopedia.tkpd"
+        );
+    };
+}
